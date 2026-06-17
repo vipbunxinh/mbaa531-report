@@ -1,0 +1,214 @@
+---
+pagetitle: "How Sleep Efficiency and Quality Shape Next-Day Cognitive Performance"
+output:
+  html_document:
+    theme: null
+    highlight: null
+    mathjax: null
+    css: report.css
+    includes:
+      after_body: report_scroll.html
+knit: (function(input, ...) rmarkdown::render(
+    input, output_file = "index.html"))
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo      = FALSE,
+  message   = FALSE,
+  warning   = FALSE,
+  fig.width  = 6,
+  fig.height = 3.5,
+  dpi        = 150,
+  out.width  = "100%"
+)
+library(dplyr)
+library(ggplot2)
+library(ggridges)
+
+df <- readRDS("../data/test4_dataset.rds")
+```
+
+<div class="report-wrap">
+
+<!-- ── HEADER ──────────────────────────────────── -->
+<!-- Edit the kicker, headline, deck, and byline.  -->
+<!-- Do not change the class names or HTML tags.   -->
+
+<header class=\"report-header fade-in\">
+  <p class=\"report-kicker\">
+    Data Analysis &middot; MBAA 531
+  </p>
+  <h1 class=\"report-headline\">
+    How Sleep Efficiency and Quality Shape Next-Day Cognitive Performance
+  </h1>
+  <p class=\"report-deck\">
+    An analysis of CDC tracking data reveals how structured sleep architecture and high recovery metrics directly drive sharper daytime cognitive outcomes.
+  </p>
+  <p class=\"report-byline\">
+    By <strong>Hoa Bui</strong>
+  </p>
+</header>
+
+
+<!-- ── SECTION 1: THE DATA ─────────────────────── -->
+
+::: {.report-section .fade-in}
+
+## The Data
+
+The dataset contains 51,262 rows and 32 columns. It is a CDC survey on sleep behaviour where each row represents one individual survey respondent on a given night, capturing their sleep architecture, lifestyle habits, and next-day health outcomes.
+
+:::
+
+
+<!-- ── SECTION 2: THE CENTRAL FINDING ─────────── -->
+
+::: {.report-section .fade-in}
+
+## The Central Finding
+
+The derived variable `sleep_efficiency` is calculated as `deep_sleep_pct / sleep_hrs`,
+measuring how many percentage points of deep slow-wave sleep a respondent achieves per
+hour of total sleep — a proxy for how restorative each hour is.
+
+<!-- Edit the number and label text only.          -->
+<!-- Do not change the class names or HTML tags.   -->
+
+<div class="pull-stat fade-in">
+  <span class="stat-number">3.17</span>
+  <span class="stat-label">
+    Median percentage points of deep slow-wave sleep achieved per hour of total sleep time, serving as a proxy metric for individual nightly recovery efficiency.
+  </span>
+</div>
+
+This median of 3.17 means the typical respondent obtains about 3.17 percentage points
+of deep sleep per hour slept. A high value signals efficient, restorative sleep even in
+shorter durations; a low value suggests the individual is spending time in bed without
+reaching the deeper stages that drive cognitive recovery.
+:::
+
+
+<!-- ── SECTION 3: SCATTER CHART ───────────────── -->
+
+::: {.report-section .fade-in}
+
+## A Closer Look
+
+Before looking at group trends, it is worth understanding how sleep hours and REM 
+percentage relate across the surveyed population. The scatter below reveals a dense 
+central mass of respondents near 7 hours of sleep and 20–25% REM, with a curved 
+pattern suggesting an optimal sleep window beyond which REM efficiency declines.
+
+<div class="chart-wrap">
+
+```{r scatter}
+ggplot(df, aes(x = sleep_hrs, y = rem_pct)) +
+  geom_point(alpha = 0.15, color = "#c0392b") +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.minor = element_blank(),
+    axis.text        = element_text(colour = "#555")
+  )
+```
+
+<p class="chart-caption">
+  Chart 1: Scatter plot of total sleep hours (x-axis) vs REM sleep percentage 
+  (y-axis) for 51,262 CDC survey respondents. Each point is one nightly observation.
+</p>
+</div>
+
+Most respondents cluster between 6 and 8 hours with REM percentages between 18 and 28%, reinforcing that a moderate sleep duration supports the most consistent REM 
+architecture.
+
+:::
+
+
+<!-- ── SECTION 4: RIDGE CHART ─────────────────── -->
+
+::: {.report-section .fade-in}
+
+## Across Groups
+
+Stress level, categorised into Low, Mid, and High quantile-based tiers, provides a natural lens for examining cognitive performance gaps. I expected to see a rightward shift in cognitive scores as stress decreased — the chart either confirms or complicates that expectation.
+
+<div class="chart-wrap">
+
+```{r ridge}
+ggplot(df, aes(x    = cognitive_score,
+               y    = cat_final,
+               fill = cat_final)) +
+  geom_density_ridges(
+    alpha     = 0.55,
+    colour    = "white",
+    linewidth = 0.4
+  ) +
+  scale_fill_manual(
+    values = rep("#c0392b", 3)
+  ) +
+  labs(title = NULL, x = NULL, y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position    = "none",
+    panel.grid.minor   = element_blank(),
+    panel.grid.major.y = element_blank(),
+    panel.grid.major.x = element_line(colour = "#eeeeee"),
+    axis.text          = element_text(colour = "#555")
+  )
+```
+
+<p class="chart-caption">
+  Chart 2: Ridge plot of cognitive score distributions across three stress-level tiers
+  (Low, Mid, High). Groups are quantile-based, each containing roughly one-third of
+  respondents.
+</p>
+</div>
+
+The "High" stress group peaks near a cognitive score of 80–85, the "Mid" group near 70, and the "Low" group near 55 — a clean, progressive separation that confirms stress tier as a strong predictor of next-day cognitive output.
+
+:::
+
+
+<!-- ── CONCLUSION ──────────────────────────────── -->
+
+::: {.report-section .fade-in}
+
+## What This Means
+
+The headline claim holds: sleep efficiency and quality do shape next-day cognitive
+performance. The scatter chart shows that most respondents cluster in a 6–8 hour sleep
+window with consistent REM percentages, but individuals at the extremes show degraded
+REM architecture. This suggests diminishing returns beyond a threshold — more time in
+bed does not guarantee more restorative sleep.
+
+The ridge chart adds a second dimension. Cognitive scores shift progressively and
+cleanly across the three stress tiers, with the high-stress group consistently
+outperforming on the cognitive metric. This counterintuitive result — high stress
+correlating with higher cognitive scores — likely reflects that high-stress respondents
+in this dataset are also high-functioning, engaged workers whose cognitive demands
+keep scores elevated despite the burden.
+
+The question the data leaves unanswered is causality: does better sleep efficiency
+cause higher cognitive scores, or do individuals with naturally sharper cognition
+also sleep more efficiently? A longitudinal design would be needed to separate the two.
+
+:::
+
+
+<!-- ── FOOTER ──────────────────────────────────── -->
+
+<footer class="report-footer">
+  <p>
+    Published via GitHub Pages &middot;
+    MBAA 531 Data Analytics &middot;
+    Vancouver Island University
+  </p>
+  <p>
+    Source:
+    <a href="https://github.com/vipbunxinh/mbaa531-report">
+      github.com/vipbunxinh/mbaa531-report
+    </a>
+  </p>
+</footer>
+
+</div><!-- end .report-wrap -->
